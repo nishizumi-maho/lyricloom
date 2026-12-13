@@ -710,6 +710,7 @@ namespace MusicBeePlugin
                 return;
             }
             var before = _settings.Japanese;
+            var lineStyleBefore = _settings.LineSyncedStyle;
             var dlg = new SettingsWindow(_settings, preview => Safe.Run(() => _window?.ApplySettings(preview), LogException),
                                          LogException, BuildDiagnosticsText, _window?.MonitorHz ?? 0);
             // FR-C-04: own the dialog and keep it above a topmost fullscreen karaoke window.
@@ -727,7 +728,7 @@ namespace MusicBeePlugin
                 _window?.ApplySettings(_settings);
                 _window?.RefreshMenu();
                 RefreshCurrentSongLocal(_currentSongUrl);
-                if (_settings.Japanese != before) LoadSong();
+                if (_settings.Japanese != before || _settings.LineSyncedStyle != lineStyleBefore) LoadSong();
                 // Editing colours or turning party mode on must not bring the karaoke window in
                 // front of whatever the user is doing. Party mode starts on the next genuine
                 // play-state change instead.
@@ -1127,6 +1128,7 @@ namespace MusicBeePlugin
         {
             var gen = Interlocked.Increment(ref _songGeneration);
             var mode = _settings.Japanese;
+            var lineStyle = _settings.LineSyncedStyle;
             ThreadPool.QueueUserWorkItem(_ =>
             {
                 var header = "";
@@ -1138,7 +1140,7 @@ namespace MusicBeePlugin
                     duration = song.Duration;
                     var lrc = PickLyrics(song, preferSidecar);
                     var raw = Lrc.Parse(lrc);
-                    var lines = Timeline.Build(raw, duration, mode, Romanize);
+                    var lines = Timeline.Build(raw, duration, mode, Romanize, lineStyle);
                     header = string.IsNullOrEmpty(song.Artist) ? song.Title : song.Title + "   —   " + song.Artist;
                     if (mode != JapaneseMode.JapaneseOnly && Lrc.IsJapanese(header))
                         header = Lrc.Tidy(Romanize(header)) is var r && r.Length > 0 ? r : header;

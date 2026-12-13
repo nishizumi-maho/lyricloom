@@ -45,6 +45,7 @@ namespace StarryKaraoke.Tests
                 WindowFps = 999,
                 VideoFps = 5,
                 Japanese = (JapaneseMode)42,
+                LineSyncedStyle = (LineSyncedStyle)9,
                 AutoOpenLyrics = (AutoOpenLyrics)99,
                 OnUnsupportedSong = (UnsupportedSongAction)7,
                 PartyModeOnStop = (PartyModeOnStop)42,
@@ -68,6 +69,7 @@ namespace StarryKaraoke.Tests
             Assert.Equal(240, s.WindowFps);
             Assert.Equal(10, s.VideoFps);
             Assert.Equal(JapaneseMode.RomajiOnly, s.Japanese);
+            Assert.Equal(LineSyncedStyle.KaraokeSweep, s.LineSyncedStyle);
             Assert.Equal(AutoOpenLyrics.WordTimedOnly, s.AutoOpenLyrics);
             Assert.Equal(UnsupportedSongAction.Keep, s.OnUnsupportedSong);
             Assert.Equal(PartyModeOnStop.LeaveFullscreen, s.PartyModeOnStop);
@@ -97,6 +99,8 @@ namespace StarryKaraoke.Tests
                     "<WindowFps>-5</WindowFps>" +
                     "<VideoFps>10000</VideoFps>" +
                     "<Japanese>99</Japanese>" +
+                    "<LineSyncedStyle>Klingon</LineSyncedStyle>" +
+                    "<PreventDisplaySleep>maybe</PreventDisplaySleep>" +
                     "<AutoOpenLyrics>42</AutoOpenLyrics>" +
                     "<OnUnsupportedSong>Klingon</OnUnsupportedSong>" +
                     "<PartyModeOnStop>Klingon</PartyModeOnStop>" +
@@ -120,6 +124,8 @@ namespace StarryKaraoke.Tests
                 Assert.Equal(0, s.WindowFps);
                 Assert.Equal(240, s.VideoFps);
                 Assert.Equal(JapaneseMode.RomajiOnly, s.Japanese);
+                Assert.Equal(LineSyncedStyle.KaraokeSweep, s.LineSyncedStyle);
+                Assert.False(s.PreventDisplaySleep);
                 Assert.Equal(AutoOpenLyrics.WordTimedOnly, s.AutoOpenLyrics);
                 Assert.Equal(UnsupportedSongAction.Keep, s.OnUnsupportedSong);
                 Assert.Equal(PartyModeOnStop.LeaveFullscreen, s.PartyModeOnStop);

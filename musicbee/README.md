@@ -3,7 +3,7 @@
 A karaoke window for MusicBee with a starry night sky. The current line lights up word by word in
 gold, with a soft edge and a glow. Japanese lyrics can be shown as romaji.
 
-Version 1.3.1. The plugin targets .NET Framework 4.8 (included in Windows 10 and 11) and runs inside
+Version 1.4.0. The plugin targets .NET Framework 4.8 (included in Windows 10 and 11) and runs inside
 MusicBee; it does not need admin rights. It is MIT-licensed and ships from the same repository as
 LyricLoom, under `musicbee/`.
 
@@ -21,7 +21,7 @@ and copies the plugin into `%APPDATA%\MusicBee\Plugins`.
 whether MusicBee was found and which plugin version is installed. The assistant refuses while
 MusicBee is running.
 
-**With the release zip.** Download `StarryKaraoke-MusicBee-1.3.1.zip` from the LyricLoom
+**With the release zip.** Download `StarryKaraoke-MusicBee-1.4.0.zip` from the LyricLoom
 [Releases page](https://github.com/nishizumi-maho/lyricloom/releases), extract it, and copy its
 **contents** into:
 
@@ -87,6 +87,9 @@ values. **Defaults** resets everything except the window's position, size and mo
   song**.
 - Font, text size, and the Japanese display mode: *Romaji only*, *Japanese + romaji below*, or
   *Japanese only*.
+- **Line-synced lyrics:** for files with a time per line but no word tags, *Karaoke sweep
+  (estimated)* (the default) or *Whole line (classic viewer)*, which lights the whole current line
+  like an ordinary lyrics viewer. Word-timed lyrics always light word by word.
 - **Lyrics delay (ms, base):** the global delay added to every song's own delay.
 
 **Colors and effects**
@@ -103,6 +106,10 @@ values. **Defaults** resets everything except the window's position, size and mo
 **Party mode**
 
 - **Fullscreen on play, hide cursor, keep the display awake.**
+- **Prevent display sleep during karaoke playback (also without party mode).** Keeps the monitors on
+  while the karaoke window is visible and a song plays; Windows power management returns as soon as
+  playback pauses or stops, or the window is hidden, covered or closed. MusicBee's own playback is
+  not affected.
 - **Show the next song near the end.**
 - **When playback stops:** keep fullscreen, leave fullscreen, hide the window, or close it.
 
@@ -166,6 +173,10 @@ moment, keeps the display awake while the song plays, shows the next song near t
 thank-you message after the last line. When playback stops, the **When playback stops** setting
 decides whether the window stays fullscreen, leaves fullscreen, hides or closes.
 
+To keep the monitors on without the rest of party mode, turn on **Prevent display sleep during
+karaoke playback**. It uses Windows' `SetThreadExecutionState` with `ES_DISPLAY_REQUIRED` only while
+the window is visible and a song is playing.
+
 ## Hotkey-bindable commands
 
 These are normal MusicBee menu commands. The **Tools** menu contains:
@@ -191,7 +202,8 @@ the matching display mode.
 
 The parser handles multiple timestamps per line, `[offset:]`, full-width characters and a trailing
 word tag followed by a space. Lyrics with line timing only are swept across each line over an
-estimated time.
+estimated time, or shown a whole line at a time with **Line-synced lyrics: Whole line (classic
+viewer)**.
 
 While the window is open, it watches the playing song's folder and reloads when a sidecar changes,
 so a file written by LyricLoom appears without reopening the window.

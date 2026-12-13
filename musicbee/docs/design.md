@@ -20,7 +20,9 @@ StarryKaraoke.Recorder project produces the offscreen video recorder.
   - simple LRC and multiple timestamps per line;
   - `[offset:]`;
   - LRC with per-word timing (`<mm:ss.xx>`, as LyricLoom writes it), lighting up word by word;
-  - without per-word timing, the highlight sweeps across each line over an estimated time.
+  - without per-word timing, the highlight sweeps across each line over an estimated time, or, with
+    *Line-synced lyrics: Whole line*, the whole line lights at its time like a classic viewer
+    (`LineSyncedStyle`, applied in `Timeline.Build`).
 - **Sidecars:** the `.lrc` next to the audio file, and the `.japanese.lrc` / `.romaji.lrc` variants,
   are used when they have better timing than MusicBee's copy. A `FileSystemWatcher` on the playing
   song's folder reloads when a sidecar changes; it also runs while the window is closed when
@@ -29,6 +31,10 @@ StarryKaraoke.Recorder project produces the offscreen video recorder.
   already in `Plugins\RomajiLyrics\IpaDic`. The romaji follows the word timing.
 - **Japanese:** a setting with three options: romaji only, Japanese with romaji below, or Japanese
   only.
+- **Display sleep:** party mode, or *Prevent display sleep during karaoke playback* on its own,
+  holds `SetThreadExecutionState(ES_CONTINUOUS | ES_DISPLAY_REQUIRED)` (party mode adds
+  `ES_SYSTEM_REQUIRED`) while the window draws and a song plays. `DisplaySleepPolicy` decides the
+  flags; the window sets and clears them on its UI thread, because the request belongs to a thread.
 - **Practice:** click a line to seek to it; `[`/`]` nudge this song's delay (saved automatically);
   `Ctrl+0` resets it; `L` loops the current line, `Shift+L` loops a short section; volume and mute
   live in the transport bar.

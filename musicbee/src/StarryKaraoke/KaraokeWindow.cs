@@ -18,8 +18,8 @@ using System.Windows.Threading;
 namespace MusicBeePlugin
 {
     /// <summary>The karaoke window. F11 or a double-click toggles fullscreen, Esc leaves it, right-click
-    /// opens the menu. In fullscreen the cursor hides after a moment, and Party Mode keeps the display
-    /// awake while the song plays.</summary>
+    /// opens the menu. In fullscreen the cursor hides after a moment. Party Mode, or the "Prevent display
+    /// sleep" setting, keeps the display awake while the song plays (see <see cref="DisplaySleepPolicy"/>).</summary>
     internal sealed class KaraokeWindow : Window
     {
         private sealed class SceneLayer : FrameworkElement
@@ -32,7 +32,6 @@ namespace MusicBeePlugin
 
         [DllImport("kernel32.dll")]
         private static extern uint SetThreadExecutionState(uint esFlags);
-        private const uint ES_CONTINUOUS = 0x80000000, ES_SYSTEM_REQUIRED = 0x1, ES_DISPLAY_REQUIRED = 0x2;
 
         private readonly KaraokeScene _scene;
         private readonly PlaybackClock _clock = new PlaybackClock();
@@ -59,7 +58,8 @@ namespace MusicBeePlugin
         private int _songOffsetMs;
         private Settings _settings;
         private bool _fullscreen;
-        private bool _awake;
+        /// <summary>The power request this window's UI thread holds (DisplaySleepPolicy flags).</summary>
+        private uint _awakeFlags;
         private bool _framesSubscribed;
         private bool? _pollingNotified;
         private int _monitorHz;
@@ -496,7 +496,7 @@ namespace MusicBeePlugin
                 Topmost = s.FullscreenTopmost;
                 if (monitorChanged) ApplyFullscreenBounds();
             }
-            if (!s.PartyMode) KeepAwake(false);
+            if (!s.PartyMode && !s.PreventDisplaySleep) KeepAwake(false);
         }
 
         /// <summary>Rebuilds the right-click menu after a change that affects its check marks (the
@@ -794,7 +794,9 @@ namespace MusicBeePlugin
                 }
                 var playerMs = _clock.NowMs(PlaybackClock.TimestampMs());
                 _songTime = playerMs - EffectiveOffsetMs;
-                KeepAwake(_settings.PartyMode && _playing);
+                // this callback only runs while the window draws (visible, not minimised or covered)
+                SetAwake(DisplaySleepPolicy.Flags(_settings.PartyMode, _settings.PreventDisplaySleep, _playing,
+                                                  windowDrawing: true));
                 CheckLoop(now);
 
                 var size = _text.RenderSize;
@@ -818,13 +820,21 @@ namespace MusicBeePlugin
             _loopHoldUntil = now + 0.65;
         }
 
+        /// <summary>Releases the power request (pause, stop, hidden, covered, closed).</summary>
         private void KeepAwake(bool on)
         {
-            if (on == _awake) return;
-            _awake = on;
+            if (!on) SetAwake(DisplaySleepPolicy.None);
+        }
+
+        /// <summary>SetThreadExecutionState is per thread: the request is set and cleared here, on the
+        /// window's UI thread, and only when it changes.</summary>
+        private void SetAwake(uint flags)
+        {
+            if (flags == _awakeFlags) return;
+            _awakeFlags = flags;
             try
             {
-                SetThreadExecutionState(on ? ES_CONTINUOUS | ES_SYSTEM_REQUIRED | ES_DISPLAY_REQUIRED : ES_CONTINUOUS);
+                SetThreadExecutionState(DisplaySleepPolicy.ExecutionState(flags));
             }
             catch (Exception) { }
         }

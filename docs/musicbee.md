@@ -57,7 +57,7 @@ MusicBee, a browser or an account.
 [`musicbee/`](../musicbee/README.md). It has its own **MIT license** and is not part of LyricLoom's
 GPL code. LyricLoom writes the enhanced `.lrc`; the plugin displays it.
 
-Version 1.3.1 targets .NET Framework 4.8, which is included in Windows 10 and Windows 11, and runs
+Version 1.4.0 targets .NET Framework 4.8, which is included in Windows 10 and Windows 11, and runs
 inside MusicBee without administrator rights. It is bundled with LyricLoom's Windows build so the
 setup assistant (and the installer's optional MusicBee task) can put it in place for you.
 
@@ -80,7 +80,7 @@ There are three equivalent ways:
   Karaoke** or **Update Starry Karaoke**. It refuses while MusicBee is running, replaces the
   plugin's own files, replaces the shared `RomajiCore.dll`/`LibNMeCab.dll` only when the bundled
   version is newer, and copies the `RomajiLyrics\IpaDic` dictionary only when it is missing.
-- **The release ZIP:** download `StarryKaraoke-MusicBee-1.3.1.zip` from the
+- **The release ZIP:** download `StarryKaraoke-MusicBee-1.4.0.zip` from the
   [Releases page](https://github.com/nishizumi-maho/lyricloom/releases), extract it, and copy its
   **contents** into MusicBee's Plugins folder:
   - installed MusicBee: `%APPDATA%\MusicBee\Plugins`;
@@ -218,6 +218,11 @@ LyricLoom writes enhanced LRC:
   syllables rather than letters, starts a moment after the line's time (a line time usually comes a
   little before the voice) and finishes before the next line. The LyricLoom app does the same. It is
   still an estimate, not real word timing; process the song with LyricLoom for word timing.
+- Prefer a normal lyrics viewer for those songs? Set **Settings > Text > Line-synced lyrics** to
+  **Whole line (classic viewer)**: each line then lights as a whole when its time comes and stays lit
+  until the next one, with no estimated sweep. Word-timed files still light word by word. Combine it
+  with **Open automatically: When it has any synced lyrics** to have the window open for every song
+  with ordinary synced lyrics.
 - Japanese text is displayed without inserted spaces. LyricLoom segments Japanese with MeCab and
   keeps the original text in `.japanese.lrc`; the `.romaji.lrc` copy uses spaces between romanized
   segments.
@@ -287,7 +292,8 @@ delay in 100 ms steps and **Ctrl+0** resets it. This changes the display only; i
 
 The file has line timing but no word tags. Reprocess it with LyricLoom, or check that you are not
 looking at an old `.lrc.bak` or a different script copy. The main `.lrc` should contain `<mm:ss.xx>`
-tags.
+tags. To show such files without the estimated sweep, choose **Line-synced lyrics: Whole line
+(classic viewer)** in Settings.
 
 ### The wrong lyric version appears
 
