@@ -1,0 +1,9 @@
+# Build context is the repository root; the image needs only pyproject.toml, README.md, LICENSE,
+# the lyricloom package and packaging/runpod.
+*
+!pyproject.toml
+!README.md
+!LICENSE
+!lyricloom/
+!packaging/runpod/
+**/__pycache__/
