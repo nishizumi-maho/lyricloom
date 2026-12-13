@@ -37,6 +37,9 @@ namespace MusicBeePlugin
         /// <summary>Pick a different preset for every song. Useful at parties and for testing.</summary>
         public bool RandomTheme;
         public JapaneseMode Japanese = JapaneseMode.RomajiOnly;
+        /// <summary>Lines with a time but no word tags: an estimated karaoke sweep, or the whole line
+        /// lit at once like a classic lyrics viewer. Word-timed lyrics are not affected.</summary>
+        public LineSyncedStyle LineSyncedStyle = LineSyncedStyle.KaraokeSweep;
         public bool ShowStars = true;
         /// <summary>A comet crossing the sky every so often.</summary>
         public bool ShowShootingStars = true;
@@ -48,6 +51,10 @@ namespace MusicBeePlugin
         public bool LineBursts = true;
         /// <summary>Party mode: open in fullscreen on playback, hide the cursor and keep the display awake.</summary>
         public bool PartyMode;
+        /// <summary>Keep the monitors on while the karaoke window is visible and a song is playing,
+        /// without party mode. Released when playback pauses or stops, or the window is hidden or
+        /// closed; MusicBee's own playback is not affected.</summary>
+        public bool PreventDisplaySleep;
         /// <summary>What party mode does to the window when playback pauses or stops.</summary>
         public PartyModeOnStop PartyModeOnStop = PartyModeOnStop.LeaveFullscreen;
         /// <summary>In party mode, show the next track during the last seconds of the song.</summary>
@@ -260,6 +267,7 @@ namespace MusicBeePlugin
             if (string.IsNullOrWhiteSpace(FullscreenMonitor)) FullscreenMonitor = "";
 
             if (!Enum.IsDefined(typeof(JapaneseMode), Japanese)) Japanese = JapaneseMode.RomajiOnly;
+            if (!Enum.IsDefined(typeof(LineSyncedStyle), LineSyncedStyle)) LineSyncedStyle = LineSyncedStyle.KaraokeSweep;
             if (!Enum.IsDefined(typeof(AutoOpenLyrics), AutoOpenLyrics)) AutoOpenLyrics = AutoOpenLyrics.WordTimedOnly;
             if (!Enum.IsDefined(typeof(UnsupportedSongAction), OnUnsupportedSong)) OnUnsupportedSong = UnsupportedSongAction.Keep;
             if (!Enum.IsDefined(typeof(PartyModeOnStop), PartyModeOnStop)) PartyModeOnStop = PartyModeOnStop.LeaveFullscreen;
@@ -326,6 +334,9 @@ namespace MusicBeePlugin
                     case "Japanese":
                         RepairEnum(element, typeof(JapaneseMode), JapaneseMode.RomajiOnly);
                         break;
+                    case "LineSyncedStyle":
+                        RepairEnum(element, typeof(LineSyncedStyle), LineSyncedStyle.KaraokeSweep);
+                        break;
                     case "AutoOpenLyrics":
                         RepairEnum(element, typeof(AutoOpenLyrics), AutoOpenLyrics.WordTimedOnly);
                         break;
@@ -363,6 +374,7 @@ namespace MusicBeePlugin
                     case "GrowCurrentLine":
                     case "LineBursts":
                     case "PartyMode":
+                    case "PreventDisplaySleep":
                     case "ShowNextSong":
                     case "ShowHeader":
                     case "ShowProgress":

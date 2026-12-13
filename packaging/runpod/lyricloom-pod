@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# `lyricloom` for the Runpod image: the engine command line with the Pod's locations.
+#
+# An SSH command (ssh root@pod 'lyricloom-pod process ...') does not see the container's Docker ENV,
+# so this wrapper sets the same defaults itself. It also makes LYRICLOOM_POD_LIBRARY the library the
+# first time, because `lyricloom process` only accepts paths inside the library; a library chosen
+# later by hand is left alone.
+set -euo pipefail
+
+# Runpod's start script saves the template's environment variables (ASSEMBLYAI_API_KEY,
+# LYRICLOOM_POD_LIBRARY, ...) here; an SSH command does not load it on its own.
+if [ -r /etc/rp_environment ]; then
+  set +u
+  # shellcheck disable=SC1091
+  . /etc/rp_environment
+  set -u
+fi
+
+# whisper-cli links the CUDA runtime; keep its folders findable without the image's ENV.
+export LD_LIBRARY_PATH="${LD_LIBRARY_PATH:+$LD_LIBRARY_PATH:}/usr/local/cuda/lib64:/usr/local/nvidia/lib:/usr/local/nvidia/lib64"
+export LYRICLOOM_DATA_DIR="${LYRICLOOM_DATA_DIR:-/workspace/lyricloom}"
+export LYRICLOOM_WHISPER_CLI="${LYRICLOOM_WHISPER_CLI:-/opt/lyricloom/bin/whisper-cli}"
+export PYTHONUNBUFFERED=1
+library="${LYRICLOOM_POD_LIBRARY:-/workspace/music}"
+python="${LYRICLOOM_POD_PYTHON:-python3.11}"
+
+mkdir -p "$LYRICLOOM_DATA_DIR" "$library"
+
+"$python" - "$library" <<'EOF'
+import json
+import sys
+from pathlib import Path
+
+from lyricloom import config
+
+try:
+    chosen = json.loads(config.SETTINGS_FILE.read_text(encoding="utf-8")).get("library")
+except (OSError, ValueError, AttributeError):
+    chosen = None
+if not chosen:
+    config.set_library_root(Path(sys.argv[1]))
+EOF
+
+if [ "$#" -eq 0 ]; then
+  set -- --help
+fi
+exec "$python" -m lyricloom.cli "$@"

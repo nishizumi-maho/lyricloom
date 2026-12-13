@@ -4,6 +4,34 @@ All notable changes to LyricLoom and Starry Karaoke are documented here. The for
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses semantic versioning for
 the application release.
 
+## [2.3.0] - 2026-12-12
+
+LyricLoom 2.3.0 can process songs on a rented Runpod GPU. Starry Karaoke 1.4.0 can show ordinary
+line-synced lyrics as a classic lyrics viewer and can keep the monitors on during playback.
+
+### Added
+
+- **Runpod.** `packaging/runpod/Dockerfile` builds an image for a Runpod GPU Pod with the engine
+  command line, CUDA PyTorch 2.4.1 and a CUDA build of whisper.cpp v1.9.5, on Runpod's official
+  `runpod/pytorch` base (SSH and web terminal kept). Models, the work cache and settings live on the
+  Pod's `/workspace` volume; `LYRICLOOM_DOWNLOAD_MODELS=1` downloads the default models on the first
+  start. `scripts/runpod-sync.ps1` (Windows) and `scripts/runpod-sync.sh` (Linux/macOS) upload a
+  music folder over SSH, run `lyricloom process` on the Pod and bring back only the `.lrc` files,
+  keeping a changed local `.lrc` as `.lrc.bak`. Files travel as ZIP archives with UTF-8 names,
+  because Windows' own `tar.exe` crashes on Japanese file names; the Pod's unpacker refuses paths
+  that would leave the library. See [docs/runpod.md](docs/runpod.md); the upload is listed in
+  [docs/privacy.md](docs/privacy.md).
+- **Starry Karaoke: classic viewer for line-synced lyrics.** *Settings > Text > Line-synced lyrics*
+  chooses between *Karaoke sweep (estimated)*, the previous behaviour and still the default, and
+  *Whole line (classic viewer)*: a line with a time but no word tags lights as a whole at its time
+  and stays lit until the next line. Word-timed lyrics are unaffected. Recorded videos follow the
+  setting.
+- **Starry Karaoke: Prevent display sleep during karaoke playback** (#8). Keeps the monitors on while
+  the karaoke window is visible and a song plays, without party mode, through
+  `SetThreadExecutionState(ES_CONTINUOUS | ES_DISPLAY_REQUIRED)`. Pausing, stopping, hiding,
+  minimising, covering or closing the window hands power management back to Windows. Off by
+  default; MusicBee's own playback is not affected.
+
 ## [2.2.1] - 2026-11-14
 
 A bug-fix release. Starry Karaoke stays at 1.3.1. Versions 2.1.0 to 2.2.0 cannot update
@@ -308,6 +336,8 @@ LyricLoom 2.0.0 is the first public release. The project was previously called *
 - Chinese lyrics are not a separate language mode; Han-only text can be ambiguous with Japanese.
 - A line that cannot be word-aligned falls back to line-level timing; LyricLoom does not invent word times.
 
+[2.3.0]: https://github.com/nishizumi-maho/lyricloom/releases/tag/v2.3.0
+[2.2.1]: https://github.com/nishizumi-maho/lyricloom/releases/tag/v2.2.1
 [2.2.0]: https://github.com/nishizumi-maho/lyricloom/releases/tag/v2.2.0
 [2.1.1]: https://github.com/nishizumi-maho/lyricloom/releases/tag/v2.1.1
 [2.1.0]: https://github.com/nishizumi-maho/lyricloom/releases/tag/v2.1.0

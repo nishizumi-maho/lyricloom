@@ -23,7 +23,10 @@ processed locally by Whisper, the vocal separator and the aligners.
   `assemblyai_enabled`, keep a key, and allow cloud use for the run. It uploads the isolated vocal
   stem, never the full mix. On Windows the key is encrypted with DPAPI for your user; on Linux/macOS
   the key file is mode 0600. The key is never written to logs.
-- **No other audio upload.** There is no background upload and no hidden network call.
+- **No other audio upload from the app.** There is no background upload and no hidden network call.
+  The optional Runpod scripts (`scripts/runpod-sync.ps1` / `.sh`, see
+  [docs/runpod.md](docs/runpod.md)) upload a music folder to a GPU machine you rent, only when you
+  run them.
 - **The Starry Karaoke MusicBee plugin makes no network request** of its own.
 - **Local data** lives in `%LOCALAPPDATA%\LyricLoom` on Windows and `~/.local/share/lyricloom` on
   Linux. Lyrics are written next to your music.

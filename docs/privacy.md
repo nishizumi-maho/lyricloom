@@ -12,7 +12,7 @@ how to turn it off.
 | Question | Answer |
 |---|---|
 | Does LyricLoom collect usage data? | No. |
-| Does it upload my music? | Not by default. Only the optional AssemblyAI path uploads the isolated vocal stem, and only when cloud transcription is enabled and allowed for that run. |
+| Does it upload my music? | Not by default. The app only uploads the isolated vocal stem on the optional AssemblyAI path, when cloud transcription is enabled and allowed for that run. The optional Runpod scripts upload a music folder to a GPU machine you rent, only when you run them. |
 | Does it need an account? | No. |
 | Does it phone home for updates? | Yes by default: one request to `api.github.com` about four seconds after start-up and then every 24 hours, carrying only LyricLoom's version. You can turn it off in Settings. **Help > Check for updates…** is a one-off request you start yourself. |
 | Where is my data? | In `%LOCALAPPDATA%\LyricLoom` on Windows and `~/.local/share/lyricloom` on Linux, plus the `.lrc` files next to your music. |
@@ -51,7 +51,7 @@ that allowlist, over HTTPS, checked at every hop.
 LyricLoom respects sites that block scripted requests (HTTP 401, 403 or 429). It skips them instead
 of trying to bypass the block.
 
-**Turn it off:** there is no separate switch in 2.2.1, because finding lyrics is the purpose of the
+**Turn it off:** there is no separate switch in 2.3.0, because finding lyrics is the purpose of the
 lyrics stage. To avoid these requests entirely, do not process songs, or use an offline DNS/firewall
 rule for the hosts above. Skipped providers do not stop a local transcription from succeeding.
 
@@ -232,8 +232,23 @@ would contain it are redacted before they are logged or shown.
 - pass `--no-cloud` to `lyricloom process` for that run, or choose **Process without cloud** when a
   queue asks.
 
-There is no other audio upload path. Whisper, vocal separation, forced alignment and the singing
+The app has no other audio upload path. Whisper, vocal separation, forced alignment and the singing
 model all run locally (including inside WSL, which is still your computer).
+
+### Runpod scripts (optional)
+
+`scripts/runpod-sync.ps1` and `scripts/runpod-sync.sh` run LyricLoom on a GPU machine (a Pod) that
+**you** rent from Runpod; see [runpod.md](runpod.md). They run only when you start them, and the
+desktop app never uses them.
+
+| Host | What is sent | When |
+|---|---|---|
+| Your Pod's IP, over SSH (`scp`/`ssh`) | The **whole folder you choose**, audio included, as a ZIP; then the commands that process it | Each time you run the script |
+
+The Pod then contacts the lyrics providers, and on its first start the model hosts, exactly as the
+app would. The uploaded audio stays on the Pod's volume until you pass `-RemoveRemoteAudio` /
+`--remove-remote-audio`, or delete the Pod and its volume. Runpod's terms and privacy policy apply
+to that machine. **Turn it off:** do not run the scripts.
 
 ## The Starry Karaoke plugin
 
@@ -366,7 +381,7 @@ tool for processing audio files. It is not directed at children.
 
 ## Changes
 
-This page describes LyricLoom 2.2.1 and Starry Karaoke 1.3.1. If a later version adds a network
+This page describes LyricLoom 2.3.0 and Starry Karaoke 1.4.0. If a later version adds a network
 feature, it should be documented here and in the release notes. The short summary is in
 [PRIVACY.md](../PRIVACY.md).
 

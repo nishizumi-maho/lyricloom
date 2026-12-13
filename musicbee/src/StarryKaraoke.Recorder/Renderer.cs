@@ -69,7 +69,8 @@ namespace StarryKaraoke.Recorder
                 var probedMs = AudioProbe.ProbeMilliseconds(_job.Ffmpeg, _job.Audio, p => _jobObject?.Assign(p));
                 _job.DurationMs = VideoTiming.ChooseDurationMs(_job.DurationMs, probedMs);
                 var lines = Timeline.Build(Lrc.Parse(_job.Lyrics), _job.DurationMs, s.Japanese,
-                                           x => { try { return RomajiCore.Romanizer.ToRomaji(x) ?? ""; } catch (Exception) { return ""; } });
+                                           x => { try { return RomajiCore.Romanizer.ToRomaji(x) ?? ""; } catch (Exception) { return ""; } },
+                                           s.LineSyncedStyle);
                 ThrowIfCancelled();
 
                 var fps = _job.Fps;

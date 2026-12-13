@@ -10,13 +10,13 @@ This repository ships two products in one release:
 - **Starry Karaoke** is an optional MusicBee plugin in `musicbee/`. It displays the same `.lrc` in a
   starry full-screen window, with word-by-word highlighting, romaji, recording and auto-open.
 
-LyricLoom 2.2.1 and Starry Karaoke 1.3.1 are free software. The app is licensed under the **GNU GPL
+LyricLoom 2.3.0 and Starry Karaoke 1.4.0 are free software. The app is licensed under the **GNU GPL
 v3 or later**; the plugin is **MIT-licensed**. The interface is English-only. Windows and Linux are
 the supported app platforms; the plugin is for MusicBee on Windows.
 
 [![CI](https://github.com/nishizumi-maho/lyricloom/actions/workflows/ci.yml/badge.svg)](https://github.com/nishizumi-maho/lyricloom/actions/workflows/ci.yml)
 [![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue.svg)](LICENSE)
-![Version](https://img.shields.io/badge/version-2.2.1-informational)
+![Version](https://img.shields.io/badge/version-2.3.0-informational)
 ![Platforms](https://img.shields.io/badge/platform-Windows%20%7C%20Linux-lightgrey)
 
 - **Repository:** <https://github.com/nishizumi-maho/lyricloom>
@@ -68,15 +68,15 @@ does not need MusicBee at all.
 
 ## Download
 
-Download only from the official **Releases** page. The 2.2.1 release publishes:
+Download only from the official **Releases** page. The 2.3.0 release publishes:
 
 | File | What it is |
 |---|---|
-| `LyricLoom-Setup-2.2.1.exe` | Windows installer, per-user, no administrator rights |
+| `LyricLoom-Setup-2.3.0.exe` | Windows installer, per-user, no administrator rights |
 | `LyricLoom-Setup.exe` | Stable copy of the latest installer, used by the in-app updater |
-| `LyricLoom-2.2.1-win64.zip` | Portable Windows build; extract and run |
-| `LyricLoom-2.2.1-linux-x86_64.tar.gz` | Linux bundle with a per-user `install.sh` |
-| `StarryKaraoke-MusicBee-1.3.1.zip` | MusicBee plugin release zip (also bundled with the Windows installer) |
+| `LyricLoom-2.3.0-win64.zip` | Portable Windows build; extract and run |
+| `LyricLoom-2.3.0-linux-x86_64.tar.gz` | Linux bundle with a per-user `install.sh` |
+| `StarryKaraoke-MusicBee-1.4.0.zip` | MusicBee plugin release zip (also bundled with the Windows installer) |
 | `SHA256SUMS` and per-file `*.sha256` | Checksums for every asset |
 
 The Windows installer and portable ZIP include the app, its worker and `whisper-cli`. They do **not**
@@ -84,7 +84,7 @@ include the large neural models; LyricLoom downloads those only after you approv
 
 ## Quick start
 
-1. **Install.** Download `LyricLoom-Setup-2.2.1.exe` and run it. The installer is per-user: it
+1. **Install.** Download `LyricLoom-Setup-2.3.0.exe` and run it. The installer is per-user: it
    installs under `%LOCALAPPDATA%\Programs\LyricLoom`, needs no administrator rights and creates a
    Start-menu shortcut. The desktop shortcut is optional and unchecked. If MusicBee is installed,
    the optional **Install the Starry Karaoke plugin for MusicBee** task is offered and checked (an earlier
@@ -204,7 +204,7 @@ The full Windows walkthrough, including SmartScreen, portable mode, updates and 
 
 ### MusicBee
 
-- **Starry Karaoke 1.3.1** in `musicbee/`: a starry karaoke window with word-by-word gold fill,
+- **Starry Karaoke 1.4.0** in `musicbee/`: a starry karaoke window with word-by-word gold fill,
   Japanese/romaji modes, themes, party mode, fullscreen, per-song delay, screenshots and offline
   video recording.
 - **Auto-open on by default** for word-timed lyrics; it can be limited to any synced lyrics or
@@ -214,6 +214,11 @@ The full Windows walkthrough, including SmartScreen, portable mode, updates and 
   *Third refresh*. Rendering stops while the window is hidden, minimised or covered.
 - **LyricLoom integration:** *Make word-timed lyrics with LyricLoom* sends the playing file with
   `--process` and reloads when the `.lrc` appears.
+- **Ordinary line-synced lyrics too:** an LRC with a time per line can be shown with an estimated
+  karaoke sweep or, with *Line-synced lyrics: Whole line*, as a classic lyrics viewer that lights
+  the whole current line.
+- **Keeps the monitor on:** *Prevent display sleep during karaoke playback* stops Windows from
+  turning off the display while the window is visible and a song plays, without party mode.
 - **Diagnostics** with versions, paths and the log location; the plugin makes no network request.
 
 ### Platforms and hardware
@@ -227,9 +232,12 @@ The full Windows walkthrough, including SmartScreen, portable mode, updates and 
   memory).
 - AMD GPUs on Windows can run separation, forced alignment and the English singing model inside
   WSL 2 with ROCm. The app stays on Windows.
-- Linux can use CUDA or ROCm PyTorch for separation and MMS alignment. On native Linux in 2.2.1
+- No suitable GPU? A [Runpod](docs/runpod.md) image and sync scripts process a music folder on a
+  rented NVIDIA GPU and bring the `.lrc` files back.
+- Linux can use CUDA or ROCm PyTorch for separation and MMS alignment. On native Linux in 2.3.0
   the English singing model runs on the CPU.
-- No telemetry, no account, and no audio upload unless you explicitly enable cloud transcription.
+- No telemetry, no account, and no audio upload unless you explicitly enable cloud transcription
+  or run the optional Runpod scripts.
 
 ## Screenshots
 
@@ -248,8 +256,8 @@ it is sung.*
 The release tarball is the easiest path:
 
 ```bash
-tar -xzf LyricLoom-2.2.1-linux-x86_64.tar.gz
-cd LyricLoom-2.2.1-linux-x86_64
+tar -xzf LyricLoom-2.3.0-linux-x86_64.tar.gz
+cd LyricLoom-2.3.0-linux-x86_64
 ./install.sh
 ```
 
@@ -318,7 +326,7 @@ For `01 - Synthetic Song.flac`, LyricLoom writes `01 - Synthetic Song.lrc` next 
 ```lrc
 [ti:Synthetic Song]
 [ar:Demo Artist]
-[re:LyricLoom 2.2.1]
+[re:LyricLoom 2.3.0]
 [#source:uta-net conf:0.94]
 [#engine:8]
 [#models:transcribe=whisper-large-v3;separate=separator-mel-band-roformer;align=align-mms-fa]
@@ -348,6 +356,8 @@ LyricLoom has **no telemetry, no analytics and no account system**; audio is pro
    send only LyricLoom's version; they can be turned off in **Settings**.
 3. Cloud transcription is off by default. Only when you turn it on, keep an AssemblyAI key and
    allow cloud use for the run does LyricLoom upload the isolated vocal stem, never the full mix.
+4. The optional [Runpod scripts](docs/runpod.md) upload a music folder to a GPU machine you rent,
+   only when you run them. The app itself never does.
 
 Read **[docs/privacy.md](docs/privacy.md)** for every host, what is sent, when it happens and how to
 turn it off. The short version is in **[PRIVACY.md](PRIVACY.md)**.
@@ -361,6 +371,8 @@ turn it off. The short version is in **[PRIVACY.md](PRIVACY.md)**.
 - **[docs/models.md](docs/models.md)** — the catalog, choices, custom models, verify/repair,
   offline install and upgrades.
 - **[docs/wsl-rocm.md](docs/wsl-rocm.md)** — AMD GPUs on Windows with WSL 2 and ROCm.
+- **[docs/runpod.md](docs/runpod.md)** — process your music on a rented Runpod GPU instead of your
+  own card.
 - **[docs/musicbee.md](docs/musicbee.md)** and **[musicbee/README.md](musicbee/README.md)** — the
   built-in player and the Starry Karaoke plugin.
 - **[docs/command-line.md](docs/command-line.md)** — GUI launch options and the engine CLI.
@@ -369,7 +381,7 @@ turn it off. The short version is in **[PRIVACY.md](PRIVACY.md)**.
 - **[docs/lrc-format.md](docs/lrc-format.md)** — the enhanced LRC contract.
 - **[docs/privacy.md](docs/privacy.md)** and **[PRIVACY.md](PRIVACY.md)** — network requests and
   local data.
-- **[docs/release-notes-2.2.1.md](docs/release-notes-2.2.1.md)** — what changed in this release (and [2.2.0](docs/release-notes-2.2.0.md), [2.1.0](docs/release-notes-2.1.0.md)).
+- **[docs/release-notes-2.3.0.md](docs/release-notes-2.3.0.md)** — what changed in this release (and [2.2.1](docs/release-notes-2.2.1.md), [2.2.0](docs/release-notes-2.2.0.md), [2.1.0](docs/release-notes-2.1.0.md)).
 - **[CHANGELOG.md](CHANGELOG.md)** — release history.
 - **[CONTRIBUTING.md](CONTRIBUTING.md)** — development setup and the monorepo layout.
 
@@ -432,5 +444,5 @@ LyricLoom builds on the work of many open-source projects and researchers, inclu
   `pyproject.toml`.
 - **MusicBee**, and the NMeCab, IPADic and RomajiCore components used by the plugin.
 
-The project was previously called **Lyrics Boca**. LyricLoom 2.2.1 keeps reading `.lrc` files and
+The project was previously called **Lyrics Boca**. LyricLoom 2.3.0 keeps reading `.lrc` files and
 settings written by that name; see **[CHANGELOG.md](CHANGELOG.md)**.

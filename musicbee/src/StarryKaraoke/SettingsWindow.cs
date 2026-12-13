@@ -155,6 +155,16 @@ namespace MusicBeePlugin
             jp.SelectionChanged += (s, e) => Safe.Run(() => Set(x => x.Japanese = (JapaneseMode)jp.SelectedIndex), _log);
             Row("Japanese songs", jp);
 
+            var lineStyle = new ComboBox
+            {
+                ItemsSource = new[] { "Karaoke sweep (estimated)", "Whole line (classic viewer)" },
+                SelectedIndex = Math.Max(0, Math.Min(1, (int)_edit.LineSyncedStyle)),
+                ToolTip = "For lyrics with a time per line but none per word. Word-timed lyrics always light word by word."
+            };
+            lineStyle.SelectionChanged += (s, e) => Safe.Run(
+                () => Set(x => x.LineSyncedStyle = (LineSyncedStyle)lineStyle.SelectedIndex), _log);
+            Row("Line-synced lyrics", lineStyle);
+
             var offset = new TextBox { Text = _edit.LyricsOffsetMs.ToString(CultureInfo.InvariantCulture) };
             offset.TextChanged += (s, e) => Safe.Run(() =>
             {
@@ -208,6 +218,8 @@ namespace MusicBeePlugin
 
             Section("Party mode");
             Check("Fullscreen on play, hide cursor, keep the display awake", _edit.PartyMode, v => Set(x => x.PartyMode = v));
+            Check("Prevent display sleep during karaoke playback (also without party mode)", _edit.PreventDisplaySleep,
+                  v => Set(x => x.PreventDisplaySleep = v));
             Check("Show the next song near the end", _edit.ShowNextSong, v => Set(x => x.ShowNextSong = v));
             var onStop = new ComboBox
             {

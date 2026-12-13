@@ -291,6 +291,12 @@ namespace MusicBeePlugin
 
     public enum JapaneseMode { RomajiOnly = 0, JapaneseAndRomaji = 1, JapaneseOnly = 2 }
 
+    /// <summary>How a line that has a time but no word tags is shown. KaraokeSweep estimates a sweep
+    /// across the line from the song's own pace (<see cref="LineSweep"/>); WholeLine lights the whole
+    /// line when it starts and keeps it lit, like a classic lyrics viewer. Word-timed lines always
+    /// light word by word.</summary>
+    public enum LineSyncedStyle { KaraokeSweep = 0, WholeLine = 1 }
+
     /// <summary>A line as the karaoke window shows it: the main text and, optionally, a smaller one under it.</summary>
     internal sealed class KaraokeLine
     {
@@ -304,7 +310,8 @@ namespace MusicBeePlugin
         /// <summary>Turns parsed lines into karaoke lines. romanize converts Japanese text (null: no romaji).
         /// A line is Japanese when it contains kana, or when any line of the song does: a Chinese song
         /// (Han characters, no kana anywhere) must not get Japanese readings from IPADIC.</summary>
-        public static List<KaraokeLine> Build(List<RawLine> raw, double songMs, JapaneseMode mode, Func<string, string> romanize)
+        public static List<KaraokeLine> Build(List<RawLine> raw, double songMs, JapaneseMode mode, Func<string, string> romanize,
+                                              LineSyncedStyle lineStyle = LineSyncedStyle.KaraokeSweep)
         {
             var result = new List<KaraokeLine>();
             var songIsJapanese = raw.Any(r => Lrc.HasKana(r.Text));
@@ -335,7 +342,13 @@ namespace MusicBeePlugin
 
                 double end;
                 (double Begin, double End)? sweep = null;
-                if (windows[i].HasValue)
+                if (windows[i].HasValue && lineStyle == LineSyncedStyle.WholeLine)
+                {
+                    // a line-synced line shown as a classic viewer does: lit as a whole at its tag
+                    end = WholeLineEnd(r.StartMs, next);
+                    sweep = (r.StartMs, r.StartMs);
+                }
+                else if (windows[i].HasValue)
                 {
                     // a line-synced line: estimated from the song's own pace (LineSweep)
                     end = Math.Min(windows[i].Value.End, next - 100);
@@ -365,6 +378,20 @@ namespace MusicBeePlugin
                 result.Add(line);
             }
             return result;
+        }
+
+        /// <summary>When a line shown whole (<see cref="LineSyncedStyle.WholeLine"/>) stops being the lit
+        /// line. start is its tag, next the next line's tag (or the song end for the last line). The
+        /// result must stay inside (start, next): the window dims the line and plays its star burst at
+        /// this time, and the next line takes over at next.</summary>
+        internal static double WholeLineEnd(double start, double next)
+        {
+            // A classic viewer keeps the current line lit until the next one; instrumental breaks are
+            // the LRC's own empty lines. The short gap (100 ms, at most a fifth of the room for lines
+            // that follow each other closely) lets the line's end effects play before the next line.
+            var room = next - start;
+            if (room <= 0) return start;   // duplicate time tags: nothing to light
+            return next - Math.Min(100, 0.2 * room);
         }
 
         /// <summary>When the last word of a word-timed line stops being sung. Word tags only mark where each
